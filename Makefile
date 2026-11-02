@@ -8,6 +8,7 @@ COMMON_SERVICES_7 := nginx mysql mailhog elasticsearch redis
 SERVICES_81C2 := $(COMMON_SERVICES_7) php81-c2
 SERVICES_82 := $(COMMON_SERVICES) php82
 SERVICES_83 := $(COMMON_SERVICES) php83
+SERVICES_84 := $(COMMON_SERVICES_O) php84
 SERVICES_235 := nginx mysql57 mailhog redis php73
 SERVICES_ALL := $(COMMON_SERVICES) php81-c2 php83 php82 php84 php73
 SERVICES_OPEN_SEARCH := $(COMMON_SERVICES_O) php81-c2 php83 php82 php73
@@ -39,17 +40,17 @@ rowe: ## Start rowe project profile (run its containers)
 stop-rowe: ## Stop rowe project profile
 	./scripts/project stop rowe
 
-rowe-shell: ## Open php shell inside rowe project container
-	@$(MAKE) bash V=82 D=rowe
-
-rowe249: ## Start isolated Rowe Adobe Commerce 2.4.9 candidate stack
-	./scripts/project start rowe249
-
-stop-rowe249: ## Stop Rowe Adobe Commerce 2.4.9 candidate profile
-	./scripts/project stop rowe249
-
-rowe249-shell: ## Open php85 shell inside Rowe 2.4.9 candidate source
+rowe-shell: ## Open php85 shell inside official Rowe Adobe Commerce 2.4.9 source
 	./scripts/shell php85 bash -c "cd /home/public_html/local.rowe.com && bash"
+
+rowe249: ## Legacy alias for rowe 2.4.9 stack. Prefer: make rowe
+	@$(MAKE) rowe
+
+stop-rowe249: ## Legacy alias for stop-rowe. Prefer: make stop-rowe
+	@$(MAKE) stop-rowe
+
+rowe249-shell: ## Legacy alias for rowe-shell. Prefer: make rowe-shell
+	@$(MAKE) rowe-shell
 
 maxcare: ## Start maxcare project profile
 	./scripts/project start maxcare
@@ -74,7 +75,7 @@ stop-%: ## Stop a project profile. Usage: make stop-myproject
 
 # ======= Compose Stack Commands =======
 
-.PHONY: up81-c2 up82 up83 up up-o up-7 up235 down ps logs
+.PHONY: up81-c2 up82 up83 up84 up up-o up-7 up235 down ps logs
 up81-c2: ## Start shared services + php81-c2 + Elasticsearch 7
 	$(DOCKER_COMPOSE) up -d $(SERVICES_81C2)
 
@@ -83,6 +84,9 @@ up82: ## Start shared services + php82 + Elasticsearch 8
 
 up83: ## Start shared services + php83 + Elasticsearch 8
 	$(DOCKER_COMPOSE) up -d $(SERVICES_83)
+
+up84: ## Start shared services + php84 + OpenSearch
+	$(DOCKER_COMPOSE) up -d $(SERVICES_84)
 
 up: ## Start default full stack
 	$(DOCKER_COMPOSE) up -d $(SERVICES_ALL)
@@ -105,10 +109,11 @@ ps: ## Show compose services
 logs: ## Follow compose logs
 	$(DOCKER_COMPOSE) logs -f
 
-.PHONY: restart81-c2 restart82 restart83 restart restart235
+.PHONY: restart81-c2 restart82 restart83 restart84 restart restart235
 restart81-c2: down up81-c2 ## Recreate php81-c2 stack
 restart82: down up82 ## Recreate php82 stack
 restart83: down up83 ## Recreate php83 stack
+restart84: down up84 ## Recreate php84 stack
 restart: down up ## Recreate default full stack
 restart235: down up235 ## Recreate Magento 2.3.5-p1 stack
 

@@ -241,13 +241,13 @@ make help
 | phpmyadmin | service phpmyadmin  |
 | phpredmin | service phpredmin  |
 | varnish | service varnish  |
-| php85 | PHP 8.5 + Composer 2.10 dùng cho profile `rowe249` |
-| mysql84 | MySQL 8.4 tách volume riêng cho profile `rowe249` |
-| opensearch3 | OpenSearch 3 tách volume riêng cho profile `rowe249` |
-| valkey9 | Valkey 9 tách volume riêng cho profile `rowe249` |
-| rabbitmq43 | RabbitMQ 4.3 tách volume riêng cho profile `rowe249` |
-| nginx130 | nginx 1.30 dùng cho profile `rowe249` |
-| varnish8 | Varnish 8 optional cho profile `rowe249` |
+| php85 | PHP 8.5 + Composer 2.10 dùng cho Rowe Adobe Commerce 2.4.9 |
+| mysql84 | MySQL 8.4 tách volume riêng cho Rowe Adobe Commerce 2.4.9 |
+| opensearch3 | OpenSearch 3 tách volume riêng cho Rowe Adobe Commerce 2.4.9 |
+| valkey9 | Valkey 9 tách volume riêng cho Rowe Adobe Commerce 2.4.9 |
+| rabbitmq43 | RabbitMQ 4.3 tách volume riêng cho Rowe Adobe Commerce 2.4.9 |
+| nginx130 | nginx 1.30 dùng cho Rowe Adobe Commerce 2.4.9 |
+| varnish8 | Varnish 8 optional cho Rowe Adobe Commerce 2.4.9 |
 
 
 #### Các command của hệ thống
@@ -268,15 +268,17 @@ make help
 
 #### Rowe Adobe Commerce 2.4.9 profile
 
-Profile `rowe249` dùng để test Docker infrastructure cho Adobe Commerce 2.4.9 song song với profile `rowe` hiện tại.
+Profile chính thức của Rowe hiện là Adobe Commerce 2.4.9 và chạy bằng lệnh `make rowe`.
 
 ```bash
-make rowe249
-make rowe249-shell
-make stop-rowe249
+make rowe
+make rowe-shell
+make stop-rowe
 ```
 
-Stack này dùng `php85`, `mysql84`, `opensearch3`, `valkey9`, `rabbitmq43`, `nginx130` và `mailhog`. Dữ liệu được tách bằng Docker volume riêng, không reuse data MySQL/Search/Cache của `rowe`.
+Các lệnh `make rowe249`, `make rowe249-shell`, `make stop-rowe249` vẫn còn là legacy alias để không phá workflow cũ, nhưng không còn là lệnh chính thức.
+
+Stack này dùng `php85`, `mysql84`, `opensearch3`, `valkey9`, `rabbitmq43`, `nginx130` và `mailhog`.
 
 Các biến local cần có trong `.env` hoặc shell:
 
@@ -524,7 +526,7 @@ ACTIVE_VHOSTS="local.maxcare.com"
 | ROOT_DIR | Thư mục source nằm trong `./sources`, ví dụ `local.maxcare.com/src` |
 | APP_TYPE | Loại app dùng khi tạo vhost: `magento1`, `magento2`, `wordpress`, `laravel`, `default` |
 | PHP_SERVICE | PHP service cần chạy, ví dụ `php81-c2`, `php82`, `php83`, `php84` |
-| SEARCH_SERVICE | Search service cần chạy: `elasticsearch`, `elasticsearch8`, `opensearch`, `opensearch3`, hoặc `none` |
+| SEARCH_SERVICE | Search service cần chạy: `elasticsearch`, `elasticsearch8`, `opensearch` (OpenSearch 2), `opensearch2`, `opensearch3`, hoặc `none` |
 | DB_SERVICE | Database service: `mysql` hoặc `mysql57` |
 | SERVICES | Danh sách service cần bật cho project |
 | ACTIVE_VHOSTS | Danh sách domain nginx cần enable cho project |
@@ -650,7 +652,7 @@ DOMAIN [local.myshop.com]:
 ROOT_DIR (folder under ./sources) [local.myshop.com]:
 APP_TYPE (magento1|magento2|wordpress|laravel|default) [magento2]:
 PHP_SERVICE [php81-c2]:
-SEARCH_SERVICE (elasticsearch|elasticsearch8|opensearch|opensearch3|none) [elasticsearch]:
+SEARCH_SERVICE (elasticsearch|elasticsearch8|opensearch|opensearch2|opensearch3|none) [elasticsearch]:
 DB_SERVICE (mysql|mysql57) [mysql]:
 ACTIVE_VHOSTS [local.myshop.com]:
 ```

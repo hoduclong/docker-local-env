@@ -11,7 +11,7 @@ NGINX_ENABLED_DIR="conf/nginx/enabled.d"
 PROJECT_NAME=""
 
 PHP_SERVICES=(php70 php71 php72 php73 php74 php74-c2 php81-c2 php82 php83 php84 php85)
-SEARCH_SERVICES=(elasticsearch elasticsearch8 opensearch opensearch3)
+SEARCH_SERVICES=(elasticsearch elasticsearch8 opensearch opensearch2 opensearch3)
 DB_SERVICES=(mysql mysql57 mysql84)
 NGINX_SERVICES=(nginx nginx130)
 CACHE_SERVICES=(redis valkey9)
@@ -74,6 +74,11 @@ function service_exists() {
     docker compose config --services | grep -qx "$service"
 }
 
+function service_has_container() {
+    local service="$1"
+    [[ -n "$(docker compose ps -q "$service" 2>/dev/null || true)" ]]
+}
+
 function validate_service() {
     local service="$1"
     [[ -n "$service" ]] || return 0
@@ -94,6 +99,10 @@ function build_services() {
     local cache_service="${5:-redis}"
     local mq_service="${6:-}"
     local services=("$nginx_service" "$db_service" mailhog "$cache_service" "$php_service")
+
+    if [[ "$search_service" == "opensearch2" ]]; then
+        search_service="opensearch"
+    fi
 
     if [[ -n "$search_service" && "$search_service" != "none" ]]; then
         services+=("$search_service")
@@ -126,7 +135,7 @@ function create_project_config() {
     root_dir="$(prompt "ROOT_DIR (folder under ./sources)" "$domain")"
     app_type="$(prompt "APP_TYPE (magento1|magento2|wordpress|laravel|default)" "magento2")"
     php_service="$(normalize_php_service "$(prompt "PHP_SERVICE" "php81-c2")")"
-    search_service="$(prompt "SEARCH_SERVICE (elasticsearch|elasticsearch8|opensearch|opensearch3|none)" "elasticsearch")"
+    search_service="$(prompt "SEARCH_SERVICE (elasticsearch|elasticsearch8|opensearch|opensearch2|opensearch3|none)" "elasticsearch")"
     db_service="$(prompt "DB_SERVICE (mysql|mysql57|mysql84)" "mysql")"
     nginx_service="$(prompt "NGINX_SERVICE (nginx|nginx130)" "nginx")"
     cache_service="$(prompt "CACHE_SERVICE (redis|valkey9)" "redis")"
@@ -188,6 +197,11 @@ function load_project() {
     [[ -n "${MQ_SERVICE:-}" ]] || MQ_SERVICE=""
     [[ -n "${SERVICES:-}" ]] || die "SERVICES is required in $config"
     [[ -n "${ACTIVE_VHOSTS:-}" ]] || ACTIVE_VHOSTS="$DOMAIN"
+
+    if [[ "${SEARCH_SERVICE:-}" == "opensearch2" ]]; then
+        SEARCH_SERVICE="opensearch"
+        SERVICES="$(printf '%s' "$SERVICES" | sed -E 's/(^|[[:space:]])opensearch2([[:space:]]|$)/\1opensearch\2/g')"
+    fi
 
     if [[ "${ENABLE_CRON:-0}" == "1" && -n "${CRON_SERVICE:-}" ]] && ! contains_service "$CRON_SERVICE"; then
         SERVICES="$SERVICES $CRON_SERVICE"
@@ -292,7 +306,9 @@ function stop_conflicting_services() {
 
     for service in "${PHP_SERVICES[@]}" "${SEARCH_SERVICES[@]}" "${DB_SERVICES[@]}" "${NGINX_SERVICES[@]}" "${CACHE_SERVICES[@]}" "${MQ_SERVICES[@]}" "${BACKGROUND_SERVICES[@]}"; do
         if ! contains_service "$service"; then
-            to_stop+=("$service")
+            if service_has_container "$service"; then
+                to_stop+=("$service")
+            fi
         fi
     done
 

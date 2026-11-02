@@ -45,7 +45,14 @@ conf/nginx/ssl/*
 conf/projects/*
 !conf/projects/project.env.example
 !conf/projects/.gitkeep
+!conf/projects/rowe/
+!conf/projects/rowe/**
+!conf/projects/rowe249/
+!conf/projects/rowe249/**
 
 # One-off scratch files
 ERR:*
 OK:*
+
+# Local-only project notes / runbooks
+docs/

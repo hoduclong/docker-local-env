@@ -45,7 +45,7 @@ RUN apt-get install -y curl git sudo apt-utils vim zip unzip && \
 # ===============================
 # Composer & n98-magerun2
 # ===============================
-RUN curl -fsSL https://getcomposer.org/download/2.8.4/composer.phar -o /usr/bin/composer && chmod +x /usr/bin/composer
+RUN curl -fsSL https://getcomposer.org/download/2.10.3/composer.phar -o /usr/bin/composer && chmod +x /usr/bin/composer
 RUN curl -fsSL https://files.magerun.net/n98-magerun2.phar -o /usr/bin/n98-magerun2.phar && chmod +x /usr/bin/n98-magerun2.phar
 
 # ===============================

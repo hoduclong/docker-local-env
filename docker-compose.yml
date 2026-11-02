@@ -16,6 +16,11 @@ services:
     dns:
       - 8.8.8.8
       - 1.1.1.1
+    networks:
+      default:
+        aliases:
+          - local.mycar.com
+          - local.mycar-api.com
   nginx130:
     image: nginx:1.30.0
     hostname: nginx130
@@ -177,6 +182,9 @@ services:
     hostname: php84
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     volumes:
       - ./sources:/home/public_html
       - composer_cache:/home/nginx/.composer
@@ -300,10 +308,15 @@ services:
       - "9200:9200"
       - "9300:9300"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:9200 >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
+    networks:
+      default:
+        aliases:
+          - opensearch2
+          - elasticsearch
   # opensearchv3:
   #   image: opensearchproject/opensearch:3
   #   # container_name: opensearch3
@@ -344,7 +357,11 @@ services:
           - elasticsearch
 
   opensearch3:
-    image: opensearchproject/opensearch:3.2.0
+    build:
+      context: ./build/opensearch3
+      args:
+        OPENSEARCH_VERSION: 3.2.0
+    image: opensearch3-phonetic:3.2.0
     hostname: opensearch3
     restart: unless-stopped
     environment:
